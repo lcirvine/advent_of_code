@@ -15,7 +15,7 @@ def part_1(puzzle_input):
 
 def part_2(puzzle_input):
     c = Counter(puzzle_input)
-    least_common = c.most_common(len(c))[-3:]
+    least_common = sorted(c.items(), key=lambda x:x[1])[:3]
     return math.prod([int(x[0]) for x in least_common])
 
 
