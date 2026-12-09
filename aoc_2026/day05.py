@@ -10,32 +10,36 @@ from aoc_utils import get_input, submit_answer
 def get_buttons(puzzle_input: str) -> list:
     return puzzle_input.lstrip("[").rstrip("]").split("] [")
 
-def button_instructions(num: int, instruction: str) -> int:
+def button_instructions(start_num: int, instruction: str) -> int:
     # [A] 
     if instruction.isdigit():
-        if num == 0:
-            return int(instruction)
+        if start_num == 0:
+            num = int(instruction)
         else: 
-            return int(str(num) + instruction)
+            num = int(str(start_num) + instruction)
     # [*A]
     if instruction.startswith("*"):
-        return num * int(instruction.removeprefix("*"))
+        num = start_num * int(instruction.removeprefix("*"))
     # [/A]
     if instruction.startswith("/"):
-        return num // int(instruction.removeprefix("/"))
+        num = start_num // int(instruction.removeprefix("/"))
     # [A->B]
     if "->" in instruction:
         a, b = instruction.split("->")
-        return int(str(num).replace(a, b))
+        num = int(str(start_num).replace(a, b))
     # [oct]
     if instruction == "oct":
-        return int(oct(num).removeprefix("0o"))
+        num = int(oct(start_num).removeprefix("0o"))
     # [bksp]
     if instruction == "bksp":
-        if len(str(num)) == 1:
-            return 0
+        if len(str(start_num)) == 1:
+            num = 0
         else:
-            return int(str(num)[:-1])
+            num = int(str(start_num)[:-1])
+    if len(str(num)) > 4:
+        return start_num
+    else:
+        return num
 
 def press_buttons(instructions: tuple[str]) -> int:
     num = 0
@@ -53,7 +57,12 @@ def part_1(puzzle_input):
 
 
 def part_2(puzzle_input):
-    return None
+        reachable_numbers = {0}
+        buttons = get_buttons(puzzle_input)
+        for i in range(4):
+            for subset in itertools.product(buttons, repeat=i):
+                reachable_numbers.add(press_buttons(subset))
+        return sum(reachable_numbers)
 
 
 if __name__ == '__main__':

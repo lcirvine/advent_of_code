@@ -1,6 +1,7 @@
 import argparse
-from datetime import date
 import sys
+from datetime import date
+
 sys.path.append('..')
 from aoc_utils import get_input, submit_answer
 

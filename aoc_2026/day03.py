@@ -6,26 +6,50 @@ from aoc_utils import get_input, submit_answer
 
 
 def part_1(puzzle_input):
+    tree_char = "#"
     tree_map = []
     # creating a dictionary with keys as (x, y) and values as char in location
     for y, row in enumerate(puzzle_input.split('\n'), 0):
         for x, char in enumerate(row, 0):
-            if char == "#":
+            if char == tree_char:
                 tree_map.append((x, y))
-    all_squares = []
+    total = 0
     for x, y in tree_map:
-        for nx, ny in tree_map:
-            side_len = abs(nx - x)
-            if side_len > 0:
-                square_trees = [(x, y), (x + side_len, y), (x, y + side_len), (x + side_len, y + side_len)]
-                square_trees = list(filter(lambda x: x in tree_map, square_trees))
-                if len(square_trees) == 4 and square_trees not in all_squares:
-                    all_squares.append(square_trees)
-    return len(all_squares)
+        for dist in range(1, len(row)):
+            tree_squares = [
+                (x, y),
+                (x + dist, y),
+                (x, y + dist),
+                (x + dist, y + dist)
+            ]
+            tree_squares = [x for x in tree_squares if x in tree_map]
+            if len(tree_squares) == 4:
+                total += 1
+    return total
 
 
 def part_2(puzzle_input):
-    return None
+    tree_char = "#"
+    tree_map = []
+    # creating a dictionary with keys as (x, y) and values as char in location
+    for y, row in enumerate(puzzle_input.split('\n'), 0):
+        for x, char in enumerate(row, 0):
+            if char == tree_char:
+                tree_map.append((x, y))
+    total = 0
+    for x, y in tree_map:
+        for dist in range(1, len(row)):
+            for offset in range(dist):
+                tree_squares = [
+                    (x, y),
+                    (x + dist - offset, y + offset),
+                    (x + offset, y + dist - offset),
+                    (x + dist + offset, y + dist - offset)
+                ]
+            tree_squares = [x for x in tree_squares if x in tree_map]
+            if len(tree_squares) == 4:
+                total += 1
+    return total
 
 
 if __name__ == '__main__':
