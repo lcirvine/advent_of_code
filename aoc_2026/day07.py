@@ -13,33 +13,51 @@ pat_between = r"(\w*)\sis\sbetween\s(\w*)\sand\s(\w*)"
 
 def part_1(puzzle_input):
     shovel_map = {}
-    for loc in re.findall(pat_loc, puzzle_input):
-        shovel_map[loc[0]] = (int(loc[1]), int(loc[2]))
-    
-    ref_diff = re.findall(pat_diff, puzzle_input)  #  node, xdiff, ydiff, ref
-    ref_between = re.findall(pat_between, puzzle_input)  #  node, n1, n2
+    for node, x, y in re.findall(pat_loc, puzzle_input):
+        shovel_map[node] = (int(x), int(y))
 
-    additions = 1
-    while additions > 0:
-        additions = 0
+    ref_diff = re.findall(pat_diff, puzzle_input)  #  node, xdiff, ydiff, ref
+    ref_between = re.findall(pat_between, puzzle_input)  #  mid, left, right
+
+    line_count = len(puzzle_input.split("\n"))
+    while len(shovel_map) < line_count:
 
         for node, xdiff, ydiff, ref in ref_diff:
             if node not in shovel_map and ref in shovel_map:
-                shovel_map[node] = (shovel_map[ref][0] + int(xdiff), shovel_map[ref][1] + int(ydiff))
-                additions += 1
+                rx = shovel_map[ref][0]
+                ry = shovel_map[ref][1]
+                shovel_map[node] = (rx + int(xdiff), ry + int(ydiff))
+                ref_diff.remove((node, xdiff, ydiff, ref))
+            if ref not in shovel_map and node in shovel_map:
+                nx = shovel_map[node][0]
+                ny = shovel_map[node][1]
+                shovel_map[ref] = (nx + int(xdiff) * -1, ny + int(ydiff) * -1)
+                ref_diff.remove((node, xdiff, ydiff, ref))
 
-        for node, n1, n2 in ref_between:
-            if node not in shovel_map and n1 in shovel_map and n2 in shovel_map:
-                n1x, n1y = shovel_map[n1]
-                n2x, n2y = shovel_map[n2]
-                x = int((n1x + n2x) / 2)
-                y = int((n1y + n2y) / 2)
-                shovel_map[node] = (x, y)
-                additions += 1
+        for mid, left, right in ref_between:
+            mx, my = shovel_map.get(mid, (None, None))
+            lx, ly = shovel_map.get(left, (None, None))
+            rx, ry = shovel_map.get(right, (None, None))
+            if mid not in shovel_map and left in shovel_map and right in shovel_map:
+                x = int((lx + rx) / 2)
+                y = int((ly + ry) / 2)
+                shovel_map[mid] = (x, y)
+                ref_between.remove((mid, left, right))
+            if left not in shovel_map and mid in shovel_map and right in shovel_map:
+                x = int(mx - (rx - mx))
+                y = int(my - (ry - my))
+                shovel_map[left] = (x, y)
+                ref_between.remove((mid, left, right))
+            if right not in shovel_map and mid in shovel_map and left in shovel_map:
+                x = int(mx + (mx - lx))
+                y = int(my + (my - ly))
+                shovel_map[right] = (x, y)
+                ref_between.remove((mid, left, right))
 
-    shovel_x, shovel_y = shovel_map['SHOVEL']
-    return f"{shovel_x},{shovel_y}"
-
+        shovel_loc = shovel_map.get("SHOVEL")
+        if shovel_loc:
+            break
+    return f"{shovel_loc[0]},{shovel_loc[1]}"
 
 def part_2(puzzle_input):
     return None
